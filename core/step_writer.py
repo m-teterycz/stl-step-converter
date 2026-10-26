@@ -119,7 +119,7 @@ class StepEntity: # Generic Step Entity
 class CartesianPoint(StepEntity):
     def __init__(self, vertex):
         super().__init__("CARTESIAN_POINT")
-        self.coordinates = vertex
+        self.coordinates = tuple(vertex)
 
     def get_step_string(self):
         return f"#{self.id} = CARTESIAN_POINT('', {self.coordinates});\n"
