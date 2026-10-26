@@ -22,16 +22,19 @@ def show_memory(stage):
 
 
 def stl_to_step(directory, file_name, prefix, units):
-    data = stl_reader.read_data(directory + f"\\{file_name}.stl")
+    raw_data = stl_reader.read_data(directory + f"\\{file_name}.stl")
     show_memory("After reading STL")
-    triangles = triangle.create_triangles(data)
+
+    vertex_to_index = triangle.vertex_to_index_mapping(raw_data)
+    show_memory("created vertex to index mapping")
+    triangles = triangle.create_triangles(raw_data, vertex_to_index)
     show_memory("After creating triangles")
+    del vertex_to_index
+    show_memory("deleted the mapping")
 
-    del data
-    show_memory("After deleting STL data")
-
-    mesh = Mesh(triangles) # 10 seconds
+    mesh = Mesh(triangles, raw_data)
     show_memory("After creating mesh")
+
     mesh.find_neighbours()
     show_memory("After finding neighbours")
 
@@ -39,18 +42,24 @@ def stl_to_step(directory, file_name, prefix, units):
     show_memory("After finding co-planar regions")
 
     for i in range(len(co_planar_groups)):
-        face = Face(co_planar_groups[i])
+        face = Face(co_planar_groups[i], raw_data)
         mesh.faces.append(face)
+
+    show_memory("After creating faces and assigning to mesh")
 
     for triangle1 in triangles:
         triangle1.edges = None
+
+    show_memory("setting triangles edges to None")
+
     del co_planar_groups
 
+    show_memory("Deleting coplanar")
 
     stepwriter = StepWriter(mesh, prefix, units, file_name, 'desc')
 
     for vertex in mesh.vertices: # Register all unique vertices in the mesh to the step file
-        Cartesian_Point = CartesianPoint(vertex)
+        Cartesian_Point = CartesianPoint(triangle.index_to_data(vertex, raw_data))
         stepwriter.register(Cartesian_Point) # Generates an id
         stepwriter.cartesian_registry[vertex] = Cartesian_Point.id
         stepwriter.cartesian_registry_i[Cartesian_Point.id] = vertex
@@ -71,10 +80,10 @@ def stl_to_step(directory, file_name, prefix, units):
             OrientedEdges = []
 
             for edge in loop:
-                magnitude = geometry_math.magnitude(geometry_math.vector(edge[0], edge[1]))
+                magnitude = geometry_math.magnitude(geometry_math.vector(triangle.index_to_data(edge[0], raw_data), triangle.index_to_data(edge[1], raw_data)))
                 data = frozenset(edge)
                 if data not in stepwriter.direction_registry:
-                    Direction1 = Direction(edge)
+                    Direction1 = Direction(edge, raw_data)
                     stepwriter.register(Direction1)
                     stepwriter.direction_registry[data] = Direction1.id
                     stepwriter.direction_registry_i[Direction1.id] = data

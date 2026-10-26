@@ -1,4 +1,5 @@
 from core import geometry_math
+from core import triangle
 class StepWriter:
     def __init__(self, mesh, prefix, unit, name, description):
         self.name = name
@@ -124,9 +125,9 @@ class CartesianPoint(StepEntity):
         return f"#{self.id} = CARTESIAN_POINT('', {self.coordinates});\n"
 
 class Direction(StepEntity):
-    def __init__(self, edge):
+    def __init__(self, edge, data):
         super().__init__("DIRECTION")
-        self.vector = geometry_math.vector(edge[0], edge[1])
+        self.vector = geometry_math.vector(triangle.index_to_data(edge[0], data), triangle.index_to_data(edge[1], data))
         self.vector = geometry_math.normalize(self.vector)
 
     def get_step_string(self):

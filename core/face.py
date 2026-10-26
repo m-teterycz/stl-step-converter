@@ -1,15 +1,16 @@
 from core import geometry_math
+from core import triangle
 
 class Face:
-    def __init__(self, triangles):
+    def __init__(self, triangles, data):
         self.triangles = triangles
         self.normal = triangles[0].normal
         self.vertices = []
         self.loops = []
         self.get_edges()
         self.get_vertices()
-        self.order_edges()
-        self.plane_mapping()
+        self.order_edges(data)
+        self.plane_mapping(data)
         self.outer_loop = self.get_outer_loop()
 
     def get_edges(self): # Get outer edges from triangles and store them in self.edges
@@ -17,16 +18,16 @@ class Face:
 
         for triangle in self.triangles:
             for edge in triangle.edges:
-                if frozenset(edge) not in self.edges:
+                if edge not in self.edges:
                     self.edges.add(edge)
                     
         seen = set()
         inner_edges = []
         for triangle in self.triangles:
             for i in range(3):
-                if frozenset(triangle.edges[i]) in seen:
+                if triangle.edges[i] in seen:
                     inner_edges.append(triangle.edges[i])
-                seen.add(frozenset(triangle.edges[i]))
+                seen.add(triangle.edges[i])
 
 
         for inner_edge in inner_edges:
@@ -51,7 +52,7 @@ class Face:
 
         return unused
 
-    def order_edges(self): # Seperates different co-planar groups into outer and inner loops
+    def order_edges(self, data): # Seperates different co-planar groups into outer and inner loops
         self.original_length = len(self.edges)
         self.used_edges = []
         while self.get_unused_edges(self.used_edges):
@@ -82,8 +83,8 @@ class Face:
             self.loops.append(self.ordered_edges)
 
 
-        v1 = geometry_math.vector(self.ordered_edges[0][0], self.ordered_edges[0][1])
-        v2 = geometry_math.vector(self.ordered_edges[1][0], self.ordered_edges[1][1])
+        v1 = geometry_math.vector(triangle.index_to_data(self.ordered_edges[0][0], data), triangle.index_to_data(self.ordered_edges[0][1], data))
+        v2 = geometry_math.vector(triangle.index_to_data(self.ordered_edges[1][0], data), triangle.index_to_data(self.ordered_edges[1][1], data))
         normal = tuple(geometry_math.normalize(geometry_math.cross_product(v1, v2)))
         dot = geometry_math.dot(normal, self.normal)
 
@@ -94,17 +95,17 @@ class Face:
                 
         self.edges = self.ordered_edges
         
-    def plane_mapping(self):
+    def plane_mapping(self, data):
         self.loops_2d = []
         if len(self.loops) == 1:
             return None
         
-        origin = self.vertices[0]
+        origin = triangle.index_to_data(self.vertices[0], data)
         i = 2
 
         while True:
-            u = geometry_math.normalize(geometry_math.vector(origin, self.vertices[1]))
-            v = geometry_math.vector(origin, self.vertices[i])
+            u = geometry_math.normalize(geometry_math.vector(origin, triangle.index_to_data(self.vertices[1], data)))
+            v = geometry_math.vector(origin, triangle.index_to_data(self.vertices[i], data))
             v = geometry_math.vector_subtraction(v, geometry_math.vector_scalar(u, geometry_math.dot(u,v))) # make it perpendicular to u
             v = geometry_math.normalize(v)
 
@@ -118,6 +119,7 @@ class Face:
             for edge in loop:
                 vertex_pair = []
                 for vertex in edge:
+                    vertex = triangle.index_to_data(vertex, data)
                     r = geometry_math.vector_subtraction(vertex, origin)
                     new_x = geometry_math.dot(r, u)
                     new_y = geometry_math.dot(r, v)

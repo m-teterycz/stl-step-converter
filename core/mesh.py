@@ -1,14 +1,16 @@
+from core import triangle
+
 class Mesh:
-    def __init__(self, triangles):
+    def __init__(self, triangles, data):
         self.triangles = triangles
         self.faces = []
-        self.vertices = self.get_vertices()
+        self.vertices = self.get_vertices(data)
 
     def find_neighbours(self):
         vertex_to_triangles = {}
         for triangle in self.triangles:
             for edge in triangle.edges:
-                vertex_to_triangles.setdefault(frozenset(edge), []).append(triangle) # frozen set used so that (a,b) == (b,a) is true
+                vertex_to_triangles.setdefault(edge, []).append(triangle)
 
         for value in vertex_to_triangles.values():
             if len(value) == 2:
@@ -54,11 +56,11 @@ class Mesh:
 
         return planarfaces
 
-    def get_vertices(self):
+    def get_vertices(self, data):
         vertices = []
         seen = set()
-        for triangle in self.triangles:
-            for vertex in triangle.vertices:
+        for triangle1 in self.triangles:
+            for vertex in triangle1.vertices:
                 if vertex not in seen:
                     vertices.append(vertex)
                     seen.add(vertex)
