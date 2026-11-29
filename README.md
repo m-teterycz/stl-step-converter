@@ -2,7 +2,17 @@
 
 A Python application that reads ASCII and binary STL files, reconstructs planar faces from triangle meshes, and exports the result as STEP geometry. The project includes a graphical interface and implements the parsing and reconstruction work directly rather than delegating the conversion to a CAD library.
 
-> **Project status:** Feature-complete for the currently supported planar-geometry workflow. This is an experimental converter, not a general-purpose mesh-to-CAD reconstruction tool.
+## Project Status
+
+The converter is functional and includes a graphical user
+interface.
+
+It currently supports ASCII and binary STL parsing,
+planar face reconstruction and STEP export.
+
+Curved surface reconstruction is not currently supported.
+Some edge cases involving floating-point precision and
+geometric reconstruction may also occur.
 
 ## Features
 
