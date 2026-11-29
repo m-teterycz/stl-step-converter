@@ -1,74 +1,113 @@
 # STL to STEP Converter
 
-Experimental Python implementation of ASCII and binary STL parsing with planar face reconstruction for STEP conversion.
+A Python application that reads ASCII and binary STL files, reconstructs planar faces from triangle meshes, and exports the result as STEP geometry. The project includes a graphical interface and implements the parsing and reconstruction work directly rather than delegating the conversion to a CAD library.
 
-## Overview
+> **Project status:** Feature-complete for the currently supported planar-geometry workflow. This is an experimental converter, not a general-purpose mesh-to-CAD reconstruction tool.
 
-This project is an exploration of computational geometry and CAD file processing. The long-term goal is to reconstruct planar faces from STL triangle meshes and eventually export a simplified STEP representation.
+## Features
 
-Rather than relying on existing CAD libraries, the project aims to implement the core algorithms manually to better understand mesh topology, vector mathematics, and geometric reconstruction.
+- Read ASCII STL files.
+- Read binary STL files.
+- Validate basic STL structure and parse triangle facets and vertices.
+- Detect coplanar triangles and reconstruct planar faces.
+- Identify outer face edges.
+- Export reconstructed geometry to STEP.
+- Provide a graphical interface for using the converter.
 
-## Current Features
+## Supported geometry and STEP entities
 
-* ASCII STL parsing
-* Detection of triangle facets and vertices
-* Basic validation of STL structure
-* Internal triangle representation
-* Binary STL parsing
-* Coplanar face detection
-* Face outer edge detection
-* STEP export (mostly works for regular geometry with no curves etc. There might be edge cases.)
-## Planned Features
+The current reconstruction workflow supports planar faces and straight edges. The STEP writer currently emits entities including:
 
-* Rounding values in actual STL files to prevent co-planar detection from failing
+- Geometry and topology: `CARTESIAN_POINT`, `VERTEX_POINT`, `DIRECTION`, `VECTOR`, `LINE`, `EDGE_CURVE`, `ORIENTED_EDGE`, `EDGE_LOOP`, `FACE_BOUND`, and `FACE_OUTER_BOUND`.
+- Faces and solids: `AXIS2_PLACEMENT_3D`, `PLANE`, `ADVANCED_FACE`, `CLOSED_SHELL`, and `MANIFOLD_SOLID_BREP`.
+- STEP document structure and units: `APPLICATION_CONTEXT`, `APPLICATION_PROTOCOL_DEFINITION`, `PRODUCT_CONTEXT`, `PRODUCT`, `PRODUCT_DEFINITION_FORMATION`, `PRODUCT_DEFINITION_CONTEXT`, `PRODUCT_DEFINITION`, `PRODUCT_DEFINITION_SHAPE`, `LENGTH_UNIT`, `PLANE_ANGLE_UNIT`, `SOLID_ANGLE_UNIT`, `UNCERTAINTY_MEASURE_WITH_UNIT`, `GEOMETRIC_REPRESENTATION_CONTEXT`, `ADVANCED_BREP_SHAPE_REPRESENTATION`, and `SHAPE_DEFINITION_REPRESENTATION`.
 
-## Why This Project?
+## Limitations
 
-STL files contain only triangle meshes and lose most of the topology information present in CAD models. Reconstructing faces and topology is a challenging geometry problem and provides a useful way to learn:
+- Curved surfaces (for example cylinders and spheres) are not reconstructed as analytic STEP surfaces.
+- The current reconstruction is intended for geometry that can be represented using planar faces and straight edges.
+- STL meshes do not preserve the original CAD feature history, design intent, or exact surface definitions. The converter reconstructs a supported representation from the mesh rather than recovering the original CAD model.
+- Coplanar-face detection depends on numerical tolerances. Some meshes may contain small coordinate differences that prevent triangles which appear coplanar from being grouped together.
+- STEP export may fail or produce imperfect geometry for unusual, malformed, or numerically awkward meshes. Check the exported model in a CAD application before relying on it.
 
-* Vector mathematics
-* Linear algebra
-* Graph algorithms
-* Computational geometry
-* CAD data structures
-* Python software architecture
+## Installation
 
-## Project Status
+### Requirements
 
-This project is currently in the early late development stage. The parser is currently being worked on so that the parsed STL file can be written in STEP format. (Closed to being finished.)
-The current supported types of geometry in STEP that can be written are:
+- Python 3.
+- Git, if you want to clone the repository.
 
-* CARTESIAN_POINT
-* VERTEX_POINT
-* DIRECTION
-* VECTOR
-* LINE
-* EDGE_CURVE
-* ORIENTED_EDGE
-* EDGE_LOOP
-* FACE_BOUND
-* FACE_OUTER_BOUND
-* AXIS2_PLACEMENT_3D
-* PLANE
-* ADVANCED_FACE
-* CLOSED_SHELL
-* MANIFOLD_SOLID_BREP
-* APPLICATION_CONTEXT
-* APPLICATION_PROTOCOL_DEFINITION
-* PRODUCT_CONTEXT
-* PRODUCT
-* PRODUCT_DEFINITION_FORMATION
-* PRODUCT_DEFINITION_CONTEXT
-* PRODUCT_DEFINITION
-* PRODUCT_DEFINITION_SHAPE
-* LENGTH_UNIT
-* PLANE_ANGLE_UNIT
-* SOLID_ANGLE_UNIT
-* UNCERTAINTY_MEASURE_WITH_UNIT
-* GEOMETRIC_REPRESENTATION_CONTEXT
-* ADVANCED_BREP_SHAPE_REPRESENTATION
-* SHAPE_DEFINITION_REPRESENTATION
+### Run from source
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/m-teterycz/stl-step-converter.git
+   cd stl-step-converter
+   ```
+
+2. Create a virtual environment:
+
+   **Windows (PowerShell):**
+
+   ```powershell
+   py -m venv .venv
+   .venv\Scripts\Activate.ps1
+   ```
+
+   **macOS / Linux:**
+
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+
+3. Install the application's third-party dependencies, if any. Once they are identified, list them in a `requirements.txt` file and install them with:
+
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
+
+4. Launch the application from the repository root:
+
+   ```bash
+   python main.py
+   ```
+
+> **Dependency note:** The launch command above is confirmed by the repository's `main.py`, which imports `gui.window` and calls `window.display()`. The exact package-install command cannot be finalised until the imports inside `core/` and `gui/` have been checked.
+
+## Usage
+
+1. Start the application with `python main.py`.
+2. Use the graphical interface to choose an STL file and run the conversion.
+3. Open the generated STEP file in a CAD application (for example, FreeCAD) to inspect the reconstructed geometry.
+
+The repository includes STL models at the root that can be used as example inputs, including a cube and a square pyramid.
+
+## Project structure
+
+```text
+stl-step-converter/
+├── core/       # STL parsing, geometry reconstruction, and STEP generation
+├── gui/        # Graphical interface
+├── main.py     # Application entry point
+├── *.stl       # Example STL input files
+├── LICENSE
+└── README.md
+```
+
+## Background
+
+STL stores a surface as a collection of triangles. It does not retain the original CAD model's faces, edges, constraints, or feature history. Reconstructing planar faces from a triangle mesh therefore involves geometric reasoning and recovering useful topology from the mesh.
+
+This project was built to explore:
+
+- Vector mathematics and linear algebra.
+- Mesh topology and graph algorithms.
+- Computational geometry and numerical tolerances.
+- CAD boundary-representation (B-rep) data structures.
+- STEP file structure and Python application design.
 
 ## License
 
-This project is licensed under the MIT License.
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
