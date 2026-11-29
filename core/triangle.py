@@ -1,5 +1,4 @@
 from core import geometry_math
-import numpy
 
 class Triangle:
     __slots__ = ['vertices', 'neighbours', 'edges', 'edge1', 'edge2', 'normal']

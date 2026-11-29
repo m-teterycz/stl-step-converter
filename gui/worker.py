@@ -19,8 +19,6 @@ def show_memory(stage):
     print(f"{stage}: {memory_gb:.2f} GB RAM")
 
 
-
-
 def stl_to_step(directory, file_name, prefix, units):
     raw_data = stl_reader.read_data(directory + f"\\{file_name}.stl")
     show_memory("After reading STL")

@@ -1,5 +1,3 @@
-from core import triangle
-
 class Mesh:
     def __init__(self, triangles, data):
         self.triangles = triangles
